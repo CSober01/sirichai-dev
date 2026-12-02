@@ -1,36 +1,36 @@
 import { useState } from "react";
+import { BlogCard } from "./BlogCard";
+import { blogPosts } from "../data/blogPosts";
 
 const CATEGORIES = ["Highlight", "Cat", "Inspiration", "General"];
 
 export function ArticleSection() {
   const [selectedCategory, setSelectedCategory] = useState("Highlight");
-  const [searchQuery, setSearchQuery] = useState("");
 
   return (
-    <section className="w-full flex flex-col px-4 md:px-8 xl:px-[120px] py-8 md:py-10">
-      {/* หัวข้อ Latest articles */}
-      <h2 className="text-2xl font-bold text-[#26231E] mb-4 md:mb-6">
+    <section className="flex w-full flex-col px-4 py-8 md:px-8 md:py-10 xl:px-[120px]">
+      {/* Heading */}
+      <h2 className="mb-4 text-2xl font-bold text-[#26231E] md:mb-6">
         Latest articles
       </h2>
 
-      {/* แถบ Filter & Search ใช้ flex ยืดตามขนาดจอและเว้นขอบซ้าย-ขวา 120px */}
-      <div className="w-full flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-[#EFEEEB] rounded-2xl p-4 md:px-6 md:h-[80px]">
-        {/* ช่องค้นหา (Mobile อยู่บน / Desktop อยู่ขวา) */}
-        <div className="relative w-full md:w-[360px] md:order-2">
+      {/* Filter and Search */}
+      <div className="flex w-full flex-col gap-4 rounded-2xl bg-[#EFEEEB] p-4 md:h-[80px] md:flex-row md:items-center md:justify-between md:px-6">
+        {/* Search */}
+        <div className="relative w-full md:order-2 md:w-[360px]">
           <input
             type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search"
-            className="w-full h-[48px] bg-white border border-[#DAD6D1] rounded-lg pl-4 pr-10 text-sm text-[#26231E] placeholder-[#75716B] focus:outline-none focus:border-[#75716B] transition-colors"
+            className="h-[48px] w-full rounded-lg border border-[#DAD6D1] bg-white pl-4 pr-10 text-sm text-[#26231E] placeholder-[#75716B] transition-colors focus:border-[#75716B] focus:outline-none"
           />
+
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth={1.8}
             stroke="currentColor"
-            className="w-5 h-5 text-[#75716B] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#75716B]"
           >
             <path
               strokeLinecap="round"
@@ -40,19 +40,19 @@ export function ArticleSection() {
           </svg>
         </div>
 
-        {/* หมวดหมู่ (Mobile เป็น Dropdown / Desktop เป็น Tabs) */}
-        <div className="flex flex-col md:flex-row md:order-1">
-          {/* Mobile: Category Select */}
+        {/* Category */}
+        <div className="flex flex-col md:order-1 md:flex-row">
+          {/* Mobile Category */}
           <div className="flex flex-col gap-1.5 md:hidden">
             <label htmlFor="category-select" className="text-sm text-[#75716B]">
               Category
             </label>
+
             <div className="relative flex items-center">
               <select
                 id="category-select"
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full h-[48px] appearance-none bg-white border border-[#DAD6D1] rounded-lg pl-4 pr-10 text-sm text-[#75716B] focus:text-[#26231E] focus:outline-none focus:border-[#75716B] transition-colors cursor-pointer"
+                defaultValue="Highlight"
+                className="h-[48px] w-full cursor-pointer appearance-none rounded-lg border border-[#DAD6D1] bg-white pl-4 pr-10 text-sm text-[#75716B] focus:border-[#75716B] focus:outline-none"
               >
                 {CATEGORIES.map((category) => (
                   <option key={category} value={category}>
@@ -60,13 +60,14 @@ export function ArticleSection() {
                   </option>
                 ))}
               </select>
+
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
                 strokeWidth={1.8}
                 stroke="currentColor"
-                className="w-4 h-4 text-[#75716B] absolute right-3.5 pointer-events-none"
+                className="pointer-events-none absolute right-3.5 h-4 w-4 text-[#75716B]"
               >
                 <path
                   strokeLinecap="round"
@@ -77,26 +78,39 @@ export function ArticleSection() {
             </div>
           </div>
 
-          {/* Desktop: Category Tabs */}
-          <div className="hidden md:flex flex-row items-center gap-2">
-            {CATEGORIES.map((category) => {
-              const isActive = selectedCategory === category;
-              return (
-                <button
-                  key={category}
-                  onClick={() => setSelectedCategory(category)}
-                  className={`px-5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                    isActive
-                      ? "bg-[#DAD6D1] text-[#26231E]"
-                      : "text-[#75716B] hover:text-[#26231E] hover:bg-[#E5E2DD]"
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
+          {/* Desktop Category */}
+          <div className="hidden flex-row items-center gap-2 md:flex">
+            {CATEGORIES.map((category) => (
+              <button
+                key={category}
+                onClick={() => setSelectedCategory(category)}
+                className={`cursor-pointer whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-medium ${
+                  selectedCategory === category
+                    ? "bg-[#DAD6D1] text-[#26231E]"
+                    : "text-[#75716B] hover:bg-[#E5E2DD] hover:text-[#26231E]"
+                }`}
+              >
+                {category}
+              </button>
+            ))}
           </div>
         </div>
+      </div>
+
+      {/* Blog Cards */}
+      <div className="mt-8 grid grid-cols-1 gap-x-5 gap-y-10 md:mt-12 md:grid-cols-2 md:gap-y-12">
+        {blogPosts.map((post) => (
+          <BlogCard
+            key={post.id}
+            image={post.image}
+            category={post.category}
+            title={post.title}
+            description={post.description}
+            author={post.author}
+            authorAvatar={post.authorAvatar}
+            date={post.date}
+          />
+        ))}
       </div>
     </section>
   );
