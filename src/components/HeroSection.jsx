@@ -2,8 +2,8 @@ import heroImage from "../assets/hero-image.png";
 
 export function HeroSection() {
   return (
-    <section className="px-4 py-10 xl:py-[60px]">
-      <div className="mx-auto flex max-w-[560px] flex-col gap-10 xl:max-w-[1200px] xl:flex-row xl:items-center xl:gap-[60px]">
+    <section className="w-full flex flex-col px-4 py-10 xl:px-[120px] xl:py-[60px]">
+      <div className="w-full max-w-[560px] mx-auto flex flex-col gap-10 xl:max-w-none xl:flex-row xl:items-center xl:gap-[60px]">
         {/* Content */}
         <div className="flex flex-col gap-4 text-center xl:flex-1 xl:gap-6 xl:text-right">
           <h1 className="text-[40px] font-semibold leading-[48px] text-[#26231E] xl:text-[52px] xl:leading-[60px]">
@@ -40,7 +40,7 @@ export function HeroSection() {
               sharing insights on feline companionship and wellness.
             </p>
             <p>
-              When i’m not writing, I spends time volunteering at my local
+              When I&apos;m not writing, I spend time volunteering at my local
               animal shelter, helping cats find loving homes.
             </p>
           </div>
@@ -49,5 +49,3 @@ export function HeroSection() {
     </section>
   );
 }
-
-
