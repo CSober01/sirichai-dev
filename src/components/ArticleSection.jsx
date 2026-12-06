@@ -2,10 +2,9 @@ import { useState } from "react";
 import { BlogCard } from "./BlogCard";
 import { blogPosts } from "../data/blogPosts";
 
-const CATEGORIES = ["Highlight", "Cat", "Inspiration", "General"];
-
 export function ArticleSection() {
   const [selectedCategory, setSelectedCategory] = useState("Highlight");
+  const CATEGORIES = ["Highlight", "Cat", "Inspiration", "General"];
 
   return (
     <section className="flex w-full flex-col px-4 py-8 md:px-8 md:py-10 xl:px-[120px]">

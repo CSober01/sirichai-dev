@@ -5,7 +5,7 @@ import { ArticleSection } from "./components/ArticleSection";
 
 function App() {
   return (
-    <main className="min-h-screen bg-[#F9F8F6] font-['Poppins']">
+    <main>
       <NavBar />
       <HeroSection />
       <ArticleSection />

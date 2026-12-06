@@ -17,7 +17,7 @@ const contacts = [
   },
   {
     label: "Google",
-    href: "mailto:hello@example.com",
+    href: "https://google.com",
     icon: googleIcon,
     external: false,
   },
