@@ -1,12 +1,18 @@
+
 import { useState } from "react";
 import { BlogCard } from "./BlogCard";
 import { blogPosts } from "../data/blogPosts";
-
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export function ArticleSection() {
   const categories = ["Highlight", "Cat", "Inspiration", "General"];
   const [selectedCategory, setSelectedCategory] = useState("Highlight");
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const filteredPosts = blogPosts.filter((post) => {
     if (selectedCategory === "Highlight") {
@@ -24,14 +30,13 @@ export function ArticleSection() {
       </h2>
 
       {/* Filter and Search */}
-      <div className="flex w-full flex-col gap-4 rounded-2xl bg-[#EFEEEB] p-4 md:h-[80px] md:flex-row md:items-center md:justify-between md:px-6">
+      <div className="flex w-full flex-col gap-3 rounded-2xl bg-[#EFEEEB] p-4 md:h-[80px] md:flex-row md:items-center md:justify-between md:gap-4 md:px-6">
         {/* Search */}
         <div className="relative w-full md:order-2 md:w-[360px]">
           <input
             type="text"
             placeholder="Search"
-            className="h-[48px] w-full rounded-lg border border-[#DAD6D1] bg-white pl-4 pr-10 text-sm text-[#26231E] placeholder-[#75716B] transition-colors focus:border-[#75716B] focus:outline-none"
-          />
+            className="h-14 min-h-14 w-full rounded-xl border border-[#DAD6D1] bg-white pl-4 pr-11 text-base text-[#26231E] placeholder-[#75716B] transition-colors focus:border-[#75716B] focus:outline-none md:h-[48px] md:min-h-[48px] md:rounded-lg md:text-sm" />
 
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -39,7 +44,7 @@ export function ArticleSection() {
             viewBox="0 0 24 24"
             strokeWidth={1.8}
             stroke="currentColor"
-            className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#75716B]"
+            className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#9A9A9A]"
           >
             <path
               strokeLinecap="round"
@@ -52,65 +57,28 @@ export function ArticleSection() {
         {/* Category */}
         <div className="flex flex-col md:order-1 md:flex-row">
           {/* Mobile Category */}
-          <div className="flex flex-col gap-1.5 md:hidden">
-            <label htmlFor="category-select" className="text-sm text-[#75716B]">
-              Category
-            </label>
-
-            <div className="relative w-full md:hidden">
-              <button
-                type="button"
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="flex h-[48px] w-full items-center justify-between rounded-lg border border-[#DAD6D1] bg-white px-4 text-sm text-[#75716B]"
+          <div className="w-full md:hidden">
+            <Select
+              value={selectedCategory}
+              onValueChange={setSelectedCategory}
+            >
+              <SelectTrigger
+                className="h-14 min-h-14 w-full data-[size=default]:h-14 rounded-xl border border-[#DAD6D1] bg-white px-4 text-base text-[#75716B] md:h-[48px] md:min-h-[48px] md:data-[size=default]:h-[48px] md:rounded-lg md:text-sm"
               >
-                <span>{selectedCategory}</span>
+                <SelectValue placeholder="Select category" />
+              </SelectTrigger>
 
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.8}
-                  className={`h-4 w-4 transition-transform ${isDropdownOpen ? "rotate-180" : ""
-                    }`}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="m19.5 8.25-7.5 7.5-7.5-7.5"
-                  />
-                </svg>
-              </button>
-
-              {isDropdownOpen && (
-                <div className="absolute top-full z-20 mt-2 w-full rounded-lg border border-[#E5E2DD] bg-white p-2 shadow-lg">
-                  {categories.map((category) => {
-                    const isActive = selectedCategory === category;
-
-                    return (
-                      <button
-                        key={category}
-                        type="button"
-                        onClick={() => {
-                          setSelectedCategory(category);
-                          setIsDropdownOpen(false);
-                        }}
-                        className={`flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm ${isActive
-                          ? "font-medium text-[#26231E]"
-                          : "text-[#26231E] hover:bg-[#F5F4F2]"
-                          }`}
-                      >
-                        <span className="w-4">
-                          {isActive && "✓"}
-                        </span>
-
-                        {category}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+              <SelectContent className="rounded-xl border border-[#DAD6D1] bg-white p-1 shadow-md">
+                {categories.map((category) => (
+                  <SelectItem
+                    key={category}
+                    value={category}
+                    className="min-h-12 rounded-lg pl-9 pr-3 text-base text-[#26231E] data-[highlighted]:bg-[#F5F4F2]"                  >
+                    {category}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Desktop Category */}
@@ -121,13 +89,16 @@ export function ArticleSection() {
               return (
                 <button
                   key={category}
+                  type="button"
+                  disabled={isActive}
                   onClick={() => setSelectedCategory(category)}
                   className={`
-                    cursor-pointer whitespace-nowrap rounded-lg
+                    whitespace-nowrap rounded-lg
                     px-5 py-2.5 text-sm font-medium
+                    transition-colors
                     ${isActive
-                      ? "bg-[#DAD6D1] text-[#26231E]"
-                      : "text-[#75716B] hover:bg-[#E5E2DD] hover:text-[#26231E]"
+                      ? "cursor-not-allowed bg-[#DAD6D1] text-[#26231E]"
+                      : "cursor-pointer text-[#75716B] hover:bg-[#F5F4F2] hover:text-[#26231E]"
                     }
                   `}
                 >
