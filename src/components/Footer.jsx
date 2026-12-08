@@ -17,7 +17,7 @@ const contacts = [
   },
   {
     label: "Google",
-    href: "mailto:hello@example.com",
+    href: "https://google.com",
     icon: googleIcon,
     external: false,
   },
@@ -25,7 +25,7 @@ const contacts = [
 
 export function Footer() {
   return (
-    <footer className="flex w-full flex-col items-center justify-center gap-6 bg-[#EFEEEB] px-4 py-10 text-base font-medium leading-6 lg:h-36 lg:flex-row lg:justify-between lg:px-[120px] lg:py-0">
+    <footer className="flex w-full flex-col items-center justify-center gap-6 bg-[#EFEEEB] px-4 py-10 text-base font-medium leading-6 lg:h-36 lg:flex-row lg:justify-between lg:px-30 lg:py-0">
       <div className="flex items-center gap-6">
         <p className="text-[#43403B]">Get in touch</p>
         <div className="flex items-center gap-4">
