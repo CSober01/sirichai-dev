@@ -122,8 +122,8 @@ function SelectItem({
           py-2 pl-9 pr-3
           text-base text-[#26231E]
           outline-hidden select-none
-          data-[highlighted]:bg-[#F5F4F2]
-          data-[highlighted]:text-[#26231E]
+          data-highlighted:bg-[#F5F4F2]
+          data-highlighted:text-[#26231E]
           focus:bg-[#F5F4F2]
           data-disabled:pointer-events-none
           data-disabled:opacity-50

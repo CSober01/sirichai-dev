@@ -1,6 +1,7 @@
 
+import { Menu } from "lucide-react";
 import logo from "../assets/logo.svg";
-import menuIcon from "../assets/menu.svg";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,48 +12,38 @@ import {
 export function NavBar() {
   return (
     <header className="relative w-full border-b border-[#DAD6D1] bg-[#F9F8F6]">
-      <nav className="flex h-12 items-center justify-between px-6 xl:h-20 xl:px-[120px]">
+      <nav className="flex h-12 items-center justify-between px-6 xl:h-20 xl:px-30px">
         {/* Logo */}
         <a href="/" aria-label="Home">
           <img src={logo} alt="Logo" className="size-6 xl:size-11" />
         </a>
 
         {/* Mobile Dropdown Menu */}
-        <div className="xl:hidden">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <button
-                  type="button"
-                  aria-label="Open menu"
-                  className="cursor-pointer"
-                />
-              }
-            >
-              <img src={menuIcon} alt="" className="size-6" />
-            </DropdownMenuTrigger>
+        <DropdownMenu>
+          <DropdownMenuTrigger className="cursor-pointer xl:hidden">
+            <Menu className="size-6" />
+          </DropdownMenuTrigger>
 
-            <DropdownMenuContent
-              align="end"
-              sideOffset={12}
-              className="w-48 rounded-lg border border-[#DAD6D1] bg-[#F9F8F6] p-2 shadow-lg"
+          <DropdownMenuContent
+            align="end"
+            sideOffset={0}
+            className="mt-0 flex h-50 w-screen flex-col gap-6 rounded-none border-x-0 border-t-0 border-[#DAD6D1] bg-[#F9F8F6] px-6 py-10 shadow-md"
+          >
+            <DropdownMenuItem
+              render={<a href="/login" />}
+              className="flex h-12 w-full cursor-pointer items-center justify-center rounded-full border border-[#75716B] bg-white px-4 text-base font-medium text-[#26231E] focus:bg-[#EFEEEB]"
             >
-              <DropdownMenuItem
-                render={<a href="/login" />}
-                className="flex h-12 cursor-pointer items-center justify-center rounded-full border border-[#75716B] bg-white px-4 text-base font-medium text-[#26231E] focus:bg-[#EFEEEB]"
-              >
-                Log in
-              </DropdownMenuItem>
+              Log in
+            </DropdownMenuItem>
 
-              <DropdownMenuItem
-                render={<a href="/signup" />}
-                className="mt-2 flex h-12 cursor-pointer items-center justify-center rounded-full bg-[#26231E] px-4 text-base font-medium text-white focus:bg-[#26231E] focus:text-white"
-              >
-                Sign up
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+            <DropdownMenuItem
+              render={<a href="/signup" />}
+              className="flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[#26231E] px-4 text-base font-medium text-white focus:bg-[#26231E] focus:text-white"
+            >
+              Sign up
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         {/* Desktop Log in / Sign up */}
         <div className="hidden items-center gap-2 xl:flex">

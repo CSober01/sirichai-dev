@@ -23,20 +23,20 @@ export function ArticleSection() {
   });
 
   return (
-    <section className="flex w-full flex-col px-4 py-8 md:px-8 md:py-10 xl:px-[120px]">
+    <section className="flex w-full flex-col px-4 py-8 md:px-8 md:py-10 xl:px-30">
       {/* Heading */}
       <h2 className="mb-4 text-2xl font-bold text-[#26231E] md:mb-6">
         Latest articles
       </h2>
 
       {/* Filter and Search */}
-      <div className="flex w-full flex-col gap-3 rounded-2xl bg-[#EFEEEB] p-4 md:h-[80px] md:flex-row md:items-center md:justify-between md:gap-4 md:px-6">
+      <div className="flex w-full flex-col gap-3 rounded-2xl bg-[#EFEEEB] p-4 md:h-20 md:flex-row md:items-center md:justify-between md:gap-4 md:px-6">
         {/* Search */}
-        <div className="relative w-full md:order-2 md:w-[360px]">
+        <div className="relative w-full md:order-2 md:w-90">
           <input
             type="text"
             placeholder="Search"
-            className="h-14 min-h-14 w-full rounded-xl border border-[#DAD6D1] bg-white pl-4 pr-11 text-base text-[#26231E] placeholder-[#75716B] transition-colors focus:border-[#75716B] focus:outline-none md:h-[48px] md:min-h-[48px] md:rounded-lg md:text-sm" />
+            className="h-14 min-h-14 w-full rounded-xl border border-[#DAD6D1] bg-white pl-4 pr-11 text-base text-[#26231E] placeholder-[#75716B] transition-colors focus:border-[#75716B] focus:outline-none md:h-12 md:min-h-12 md:rounded-lg md:text-sm" />
 
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -63,7 +63,7 @@ export function ArticleSection() {
               onValueChange={setSelectedCategory}
             >
               <SelectTrigger
-                className="h-14 min-h-14 w-full data-[size=default]:h-14 rounded-xl border border-[#DAD6D1] bg-white px-4 text-base text-[#75716B] md:h-[48px] md:min-h-[48px] md:data-[size=default]:h-[48px] md:rounded-lg md:text-sm"
+                className="h-14 min-h-14 w-full data-[size=default]:h-14 rounded-xl border border-[#DAD6D1] bg-white px-4 text-base text-[#75716B] md:h-12 md:min-h-12 md:data-[size=default]:h-12 md:rounded-lg md:text-sm"
               >
                 <SelectValue placeholder="Select category" />
               </SelectTrigger>
@@ -73,7 +73,7 @@ export function ArticleSection() {
                   <SelectItem
                     key={category}
                     value={category}
-                    className="min-h-12 rounded-lg pl-9 pr-3 text-base text-[#26231E] data-[highlighted]:bg-[#F5F4F2]"                  >
+                    className="min-h-12 rounded-lg pl-9 pr-3 text-base text-[#26231E] data-highlighted:bg-[#F5F4F2]"                  >
                     {category}
                   </SelectItem>
                 ))}

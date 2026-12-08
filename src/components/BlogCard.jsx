@@ -9,7 +9,7 @@ export function BlogCard({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <a href="#" className="relative h-[212px] sm:h-[360px]">
+      <a href="#" className="relative h-53 sm:h-90">
         <img
           className="w-full h-full object-cover rounded-2x1"
           src={image}
@@ -30,7 +30,7 @@ export function BlogCard({
           </h2>
         </a>
 
-        <p className="text-muted-foreground text-sm mb-4 flex-grow line-clamp-3">
+        <p className="text-muted-foreground text-sm mb-4 grow line-clamp-3">
           {description}
         </p>
 
