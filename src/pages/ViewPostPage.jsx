@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import ReactMarkdown from "react-markdown";
 import { Link, useParams } from "react-router-dom";
+import { toast } from "sonner";
 import authorPhoto from "../assets/hero-image.png";
 
 const API_URL = "https://blog-post-project-api.vercel.app/posts";
@@ -52,6 +53,15 @@ export function ViewPostPage() {
 
   const askUserToLogIn = () => {
     setShowLoginDialog(true);
+  };
+
+  const copyArticleLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success("Article link copied to clipboard.");
+    } catch {
+      toast.error("Could not copy the article link.");
+    }
   };
 
   if (isLoading) {
@@ -113,6 +123,51 @@ export function ViewPostPage() {
         <div className="markdown mt-10">
           <ReactMarkdown>{post.content}</ReactMarkdown>
         </div>
+
+        <section
+          aria-labelledby="share-article-heading"
+          className="mt-10 border-t border-[#DAD6D1] pt-6"
+        >
+          <h2
+            id="share-article-heading"
+            className="mb-4 text-lg font-semibold text-[#26231E]"
+          >
+            Share this article
+          </h2>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={copyArticleLink}
+              className="rounded-full border border-[#75716B] px-5 py-2 text-sm font-medium hover:bg-[#EFEEEB]"
+            >
+              Copy link
+            </button>
+            <a
+              href={`https://www.facebook.com/share.php?u=${encodeURIComponent(window.location.href)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-[#75716B] px-5 py-2 text-sm font-medium hover:bg-[#EFEEEB]"
+            >
+              Facebook
+            </a>
+            <a
+              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-[#75716B] px-5 py-2 text-sm font-medium hover:bg-[#EFEEEB]"
+            >
+              LinkedIn
+            </a>
+            <a
+              href={`https://www.twitter.com/share?&url=${encodeURIComponent(window.location.href)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-[#75716B] px-5 py-2 text-sm font-medium hover:bg-[#EFEEEB]"
+            >
+              Twitter/X
+            </a>
+          </div>
+        </section>
 
         <div className="mt-10 flex flex-wrap gap-3 border-t border-[#DAD6D1] pt-6">
           <button
