@@ -1,7 +1,6 @@
-
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import axios from "axios";
 import { BlogCard } from "./BlogCard";
-import { blogPosts } from "../data/blogPosts";
 import {
   Select,
   SelectContent,
@@ -10,34 +9,96 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+const API_URL = "https://blog-post-project-api.vercel.app/posts";
+const PAGE_SIZE = 6;
+
 export function ArticleSection() {
   const categories = ["Highlight", "Cat", "Inspiration", "General"];
   const [selectedCategory, setSelectedCategory] = useState("Highlight");
+  const [posts, setPosts] = useState([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const requestId = useRef(0);
+  const controllerRef = useRef(null);
+  const postsRef = useRef([]);
 
-  const filteredPosts = blogPosts.filter((post) => {
-    if (selectedCategory === "Highlight") {
-      return true;
+  const fetchPosts = useCallback(async (nextPage, category, replace = false) => {
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    const currentRequest = ++requestId.current;
+
+    try {
+      // Defer the loading state update past the synchronous effect call.
+      await Promise.resolve();
+      if (currentRequest !== requestId.current || controller.signal.aborted) return;
+      setIsLoading(true);
+      const params = { page: nextPage, limit: PAGE_SIZE };
+      if (category !== "Highlight") params.category = category;
+
+      const { data } = await axios.get(API_URL, { params, signal: controller.signal });
+      if (currentRequest !== requestId.current) return;
+
+      const incomingPosts = Array.isArray(data.posts) ? data.posts : [];
+      const currentPosts = replace ? [] : postsRef.current;
+      const knownIds = new Set(currentPosts.map((post) => post.id));
+      const uniqueIncomingPosts = incomingPosts.filter((post) => {
+        if (knownIds.has(post.id)) return false;
+        knownIds.add(post.id);
+        return true;
+      });
+      const nextPosts = [...currentPosts, ...uniqueIncomingPosts];
+      postsRef.current = nextPosts;
+      setPosts(nextPosts);
+      setPage(nextPage);
+      setHasMore(Boolean(data.nextPage) && incomingPosts.length === PAGE_SIZE && uniqueIncomingPosts.length > 0);
+    } catch (error) {
+      if (axios.isCancel(error)) return;
+      console.error("Failed to load blog posts:", error);
+      if (replace) {
+        postsRef.current = [];
+        setPosts([]);
+        setHasMore(false);
+      }
+    } finally {
+      if (currentRequest === requestId.current) {
+        setIsLoading(false);
+      }
     }
+  }, []);
 
-    return post.category === selectedCategory;
-  });
+  useEffect(() => {
+    let cancelled = false;
+
+    Promise.resolve().then(() => {
+      if (!cancelled) void fetchPosts(1, selectedCategory, true);
+    });
+
+    return () => {
+      cancelled = true;
+      requestId.current += 1;
+      controllerRef.current?.abort();
+    };
+  }, [fetchPosts, selectedCategory]);
+
+  const loadMore = () => {
+    if (!isLoading && hasMore) void fetchPosts(page + 1, selectedCategory);
+  };
 
   return (
     <section className="flex w-full flex-col px-4 py-8 md:px-8 md:py-10 xl:px-30">
-      {/* Heading */}
       <h2 className="mb-4 text-2xl font-bold text-[#26231E] md:mb-6">
         Latest articles
       </h2>
 
-      {/* Filter and Search */}
       <div className="flex w-full flex-col gap-3 rounded-2xl bg-[#EFEEEB] p-4 md:h-20 md:flex-row md:items-center md:justify-between md:gap-4 md:px-6">
-        {/* Search */}
         <div className="relative w-full md:order-2 md:w-90">
           <input
             type="text"
             placeholder="Search"
-            className="h-14 min-h-14 w-full rounded-xl border border-[#DAD6D1] bg-white pl-4 pr-11 text-base text-[#26231E] placeholder-[#75716B] transition-colors focus:border-[#75716B] focus:outline-none md:h-12 md:min-h-12 md:rounded-lg md:text-sm" />
-
+            className="h-14 min-h-14 w-full rounded-xl border border-[#DAD6D1] bg-white pl-4 pr-11 text-base text-[#26231E] placeholder-[#75716B] transition-colors focus:border-[#75716B] focus:outline-none md:h-12 md:min-h-12 md:rounded-lg md:text-sm"
+          />
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -54,26 +115,15 @@ export function ArticleSection() {
           </svg>
         </div>
 
-        {/* Category */}
         <div className="flex flex-col md:order-1 md:flex-row">
-          {/* Mobile Category */}
           <div className="w-full md:hidden">
-            <Select
-              value={selectedCategory}
-              onValueChange={setSelectedCategory}
-            >
-              <SelectTrigger
-                className="h-14 min-h-14 w-full data-[size=default]:h-14 rounded-xl border border-[#DAD6D1] bg-white px-4 text-base text-[#75716B] md:h-12 md:min-h-12 md:data-[size=default]:h-12 md:rounded-lg md:text-sm"
-              >
+            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+              <SelectTrigger className="h-14 min-h-14 w-full data-[size=default]:h-14 rounded-xl border border-[#DAD6D1] bg-white px-4 text-base text-[#75716B] md:h-12 md:min-h-12 md:data-[size=default]:h-12 md:rounded-lg md:text-sm">
                 <SelectValue placeholder="Select category" />
               </SelectTrigger>
-
               <SelectContent className="rounded-xl border border-[#DAD6D1] bg-white p-1 shadow-md">
                 {categories.map((category) => (
-                  <SelectItem
-                    key={category}
-                    value={category}
-                    className="min-h-12 rounded-lg pl-9 pr-3 text-base text-[#26231E] data-highlighted:bg-[#F5F4F2]"                  >
+                  <SelectItem key={category} value={category} className="min-h-12 rounded-lg pl-9 pr-3 text-base text-[#26231E] data-highlighted:bg-[#F5F4F2]">
                     {category}
                   </SelectItem>
                 ))}
@@ -81,26 +131,16 @@ export function ArticleSection() {
             </Select>
           </div>
 
-          {/* Desktop Category */}
           <div className="hidden flex-row items-center gap-2 md:flex">
             {categories.map((category) => {
               const isActive = selectedCategory === category;
-
               return (
                 <button
                   key={category}
                   type="button"
                   disabled={isActive}
                   onClick={() => setSelectedCategory(category)}
-                  className={`
-                    whitespace-nowrap rounded-lg
-                    px-5 py-2.5 text-sm font-medium
-                    transition-colors
-                    ${isActive
-                      ? "cursor-not-allowed bg-[#DAD6D1] text-[#26231E]"
-                      : "cursor-pointer text-[#75716B] hover:bg-[#F5F4F2] hover:text-[#26231E]"
-                    }
-                  `}
+                  className={`whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-medium transition-colors ${isActive ? "cursor-not-allowed bg-[#DAD6D1] text-[#26231E]" : "cursor-pointer text-[#75716B] hover:bg-[#F5F4F2] hover:text-[#26231E]"}`}
                 >
                   {category}
                 </button>
@@ -110,9 +150,10 @@ export function ArticleSection() {
         </div>
       </div>
 
-      {/* Blog Cards */}
+      {isLoading && <p className="mt-6 text-center text-[#75716B]">Loading...</p>}
+
       <div className="mt-8 grid grid-cols-1 gap-x-5 gap-y-10 md:mt-12 md:grid-cols-2 md:gap-y-12">
-        {filteredPosts.map((post) => (
+        {posts.map((post) => (
           <BlogCard
             key={post.id}
             image={post.image}
@@ -121,10 +162,33 @@ export function ArticleSection() {
             description={post.description}
             author={post.author}
             authorAvatar={post.authorAvatar}
-            date={post.date}
+            date={post.date ? new Date(post.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : ""}
           />
         ))}
       </div>
+
+      {hasMore && !isLoading && (
+        <button
+          type="button"
+          onClick={loadMore}
+          className="mx-auto mt-10 rounded-lg bg-[#26231E] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#45413A]"
+        >
+          View More
+        </button>
+      )}
     </section>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
