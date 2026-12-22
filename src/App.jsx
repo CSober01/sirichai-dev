@@ -5,6 +5,7 @@ import { HeroSection } from "./components/HeroSection";
 import { NavBar } from "./components/NavBar";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ViewPostPage } from "./pages/ViewPostPage";
+import { Toaster } from "sonner";
 
 function HomePage() {
   return (
@@ -19,6 +20,7 @@ function App() {
   return (
     <>
       <NavBar />
+      <Toaster position="top-right" richColors />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/post/:postId" element={<ViewPostPage />} />
