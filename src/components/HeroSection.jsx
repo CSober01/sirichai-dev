@@ -1,3 +1,4 @@
+import heroImage from "../assets/hero-image.png";
 
 export function HeroSection() {
   return (
@@ -21,7 +22,7 @@ export function HeroSection() {
           <img
             alt="A man with a cat on his shoulder in an autumn forest"
             className="size-full object-cover"
-            src="/src/assets/hero-image.png"
+            src={heroImage}
           />
           <div className="absolute inset-0 bg-[rgba(190,187,177,0.25)]"></div>
         </div>
