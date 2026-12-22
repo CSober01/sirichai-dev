@@ -1,4 +1,8 @@
+import { Link } from "react-router-dom";
+import authorPhoto from "../assets/hero-image.png";
+
 export function BlogCard({
+  id,
   image,
   category,
   title,
@@ -7,46 +11,47 @@ export function BlogCard({
   authorAvatar,
   date,
 }) {
+  const postLink = `/post/${id}`;
+  const profileImage = authorAvatar || authorPhoto;
+
   return (
-    <div className="flex flex-col gap-4">
-      <a href="#" className="relative h-53 sm:h-90">
+    <article className="flex flex-col gap-4">
+      <Link to={postLink} className="relative h-53 sm:h-90">
         <img
-          className="w-full h-full object-cover rounded-2x1"
+          className="h-full w-full rounded-2xl object-cover"
           src={image}
           alt={title}
         />
-      </a>
+      </Link>
 
-      <div className="flex flex-col flex-1">
-        <div className="flex">
-          <span className="bg-green-200 rounded-full px-3 py-1 text-sm font-semibold text-green-600 mb-2">
+      <div className="flex flex-1 flex-col">
+        <div className="mb-2 flex">
+          <span className="rounded-full bg-green-200 px-3 py-1 text-sm font-semibold text-green-700">
             {category}
           </span>
         </div>
 
-        <a href="#">
-          <h2 className="text-start font-bold text-xl mb-2 line-clamp-2 hover:underline">
+        <Link to={postLink}>
+          <h2 className="mb-2 line-clamp-2 text-start text-xl font-bold hover:underline">
             {title}
           </h2>
-        </a>
+        </Link>
 
-        <p className="text-muted-foreground text-sm mb-4 grow line-clamp-3">
+        <p className="mb-4 line-clamp-3 grow text-sm text-muted-foreground">
           {description}
         </p>
 
-        <div className="flex items-center text-sm">
-          {authorAvatar && (
-            <img
-              className="w-8 h-8 rounded-full mr-2 object-cover"
-              src={authorAvatar}
-              alt={author}
-            />
-          )}
+        <div className="flex items-center gap-2 text-sm">
+          <img
+            className="size-8 shrink-0 rounded-full object-cover"
+            src={profileImage}
+            alt=""
+          />
           <span>{author}</span>
           <span className="mx-2 text-gray-300">|</span>
           <span>{date}</span>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

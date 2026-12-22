@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
+import { Link } from "react-router-dom";
 import { BlogCard } from "./BlogCard";
 import {
   Select,
@@ -19,6 +20,10 @@ export function ArticleSection() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const [searchKeyword, setSearchKeyword] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState(false);
   const requestId = useRef(0);
   const controllerRef = useRef(null);
   const postsRef = useRef([]);
@@ -82,6 +87,42 @@ export function ArticleSection() {
     };
   }, [fetchPosts, selectedCategory]);
 
+  useEffect(() => {
+    const keyword = searchKeyword.trim();
+    if (!keyword) return;
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        const params = { page: 1, limit: PAGE_SIZE, keyword };
+        if (selectedCategory !== "Highlight") params.category = selectedCategory;
+
+        const { data } = await axios.get(API_URL, {
+          params,
+          signal: controller.signal,
+        });
+
+        if (!controller.signal.aborted) {
+          setSearchResults(Array.isArray(data.posts) ? data.posts : []);
+          setSearchError(false);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted && !axios.isCancel(error)) {
+          console.error("Failed to search blog posts:", error);
+          setSearchResults([]);
+          setSearchError(true);
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsSearching(false);
+      }
+    }, 300);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [searchKeyword, selectedCategory]);
+
   const loadMore = () => {
     if (!isLoading && hasMore) void fetchPosts(page + 1, selectedCategory);
   };
@@ -97,6 +138,17 @@ export function ArticleSection() {
           <input
             type="text"
             placeholder="Search"
+            value={searchKeyword}
+            onChange={(event) => {
+              const value = event.target.value;
+              setSearchKeyword(value);
+              setSearchResults([]);
+              setSearchError(false);
+              setIsSearching(Boolean(value.trim()));
+            }}
+            aria-label="Search articles"
+            aria-expanded={Boolean(searchKeyword.trim())}
+            aria-controls="article-search-results"
             className="h-14 min-h-14 w-full rounded-xl border border-[#DAD6D1] bg-white pl-4 pr-11 text-base text-[#26231E] placeholder-[#75716B] transition-colors focus:border-[#75716B] focus:outline-none md:h-12 md:min-h-12 md:rounded-lg md:text-sm"
           />
           <svg
@@ -113,6 +165,39 @@ export function ArticleSection() {
               d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
             />
           </svg>
+          {searchKeyword.trim() && (
+            <div
+              id="article-search-results"
+              className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-[#DAD6D1] bg-white shadow-lg"
+            >
+              {isSearching ? (
+                <p className="px-4 py-3 text-sm text-[#75716B]" role="status">
+                  Searching...
+                </p>
+              ) : searchError ? (
+                <p className="px-4 py-3 text-sm text-[#75716B]" role="status">
+                  Could not load search results. Please try again.
+                </p>
+              ) : searchResults.length > 0 ? (
+                <ul>
+                  {searchResults.map((result) => (
+                    <li key={result.id}>
+                      <Link
+                        to={`/post/${result.id}`}
+                        className="block px-4 py-3 text-sm text-[#26231E] hover:bg-[#F5F4F2]"
+                      >
+                        {result.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="px-4 py-3 text-sm text-[#75716B]" role="status">
+                  No matching articles found.
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col md:order-1 md:flex-row">
@@ -156,6 +241,7 @@ export function ArticleSection() {
         {posts.map((post) => (
           <BlogCard
             key={post.id}
+            id={post.id}
             image={post.image}
             category={post.category}
             title={post.title}
@@ -179,6 +265,7 @@ export function ArticleSection() {
     </section>
   );
 }
+
 
 
 
