@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { buttonVariants } from "../components/ui/button";
 
 const emptyForm = {
   name: "",
@@ -72,7 +73,7 @@ export function SignUpPage({ users, onSignUp }) {
           <button
             type="button"
             onClick={() => navigate("/login")}
-            className="mt-8 rounded-full bg-[#26231E] px-8 py-3 font-medium text-white hover:opacity-85"
+            className={buttonVariants({ className: "mt-8" })}
           >
             Continue
           </button>
@@ -163,12 +164,14 @@ export function SignUpPage({ users, onSignUp }) {
             )}
           </label>
 
+          <div className="flex justify-center">
           <button
             type="submit"
-            className="mx-auto block rounded-full bg-[#26231E] px-8 py-3 font-medium text-white hover:opacity-85"
+            className={buttonVariants()}
           >
             Sign up
           </button>
+          </div>
         </form>
 
         <p className="mt-6 text-center text-sm text-[#75716B]">

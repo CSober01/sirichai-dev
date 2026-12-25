@@ -1,68 +1,38 @@
-
-import { Menu } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Bell, Menu, UserRound } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../assets/logo.svg";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { buttonVariants } from "@/components/ui/button";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
-export function NavBar() {
-  return (
-    <header className="relative w-full border-b border-[#DAD6D1] bg-[#F9F8F6]">
-      <nav className="flex h-12 items-center justify-between px-6 xl:h-20 xl:px-30px">
-        {/* Logo */}
-        <Link to="/" aria-label="Home">
-          <img src={logo} alt="Logo" className="size-6 xl:size-11" />
-        </Link>
-
-        {/* Mobile Dropdown Menu */}
+export function NavBar({ profile, memberVisible, onLogout }) {
+  const [unread, setUnread] = useState(true);
+  const navigate = useNavigate();
+  const links = [["/profile", "Profile"], ["/reset-password", "Reset password"], ["/admin", "Admin panel"]];
+  const avatar = profile.avatar ? <img src={profile.avatar} alt="" className="size-9 rounded-full object-cover" /> : <span className="grid size-9 place-items-center rounded-full bg-[#EFEEEB]"><UserRound size={20} /></span>;
+  const menuItems = <>
+    {links.map(([path, label]) => <DropdownMenuItem key={path} render={<Link to={path} />}>{label}</DropdownMenuItem>)}
+    <DropdownMenuItem onClick={() => { onLogout(); navigate("/login"); }}>Log out</DropdownMenuItem>
+  </>;
+  return <header className="relative w-full border-b border-[#DAD6D1] bg-[#F9F8F6]">
+    <nav className="flex h-14 items-center justify-between px-6 text-[#26231E] xl:h-20 xl:px-[120px]" aria-label="Main navigation">
+      <Link to="/" aria-label="Home"><img src={logo} alt="Logo" className="size-6 xl:size-11" /></Link>
+      {memberVisible ? <div className="flex items-center gap-3">
         <DropdownMenu>
-          <DropdownMenuTrigger className="cursor-pointer xl:hidden">
-            <Menu className="size-6" />
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent
-            align="end"
-            sideOffset={0}
-            className="mt-0 flex h-50 w-screen flex-col gap-6 rounded-none border-x-0 border-t-0 border-[#DAD6D1] bg-[#F9F8F6] px-6 py-10 shadow-md"
-          >
-            <DropdownMenuItem
-              render={<Link to="/login" />}
-              className="flex h-12 w-full cursor-pointer items-center justify-center rounded-full border border-[#75716B] bg-white px-4 text-base font-medium text-[#26231E] focus:bg-[#EFEEEB]"
-            >
-              Log in
-            </DropdownMenuItem>
-
-            <DropdownMenuItem
-              render={<Link to="/signup" />}
-              className="flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[#26231E] px-4 text-base font-medium text-white focus:bg-[#26231E] focus:text-white"
-            >
-              Sign up
-            </DropdownMenuItem>
+          <DropdownMenuTrigger aria-label="Notifications" className="relative cursor-pointer rounded-full p-2 hover:bg-[#EFEEEB]"><Bell size={22} />{unread && <span className="absolute right-1 top-1 size-2 rounded-full bg-red-500" />}</DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-64 p-3">
+            <p className="mb-2 font-semibold">Notifications</p>
+            <DropdownMenuItem onClick={() => setUnread(false)}>Welcome to your personal blog{unread ? " • New" : ""}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-
-        {/* Desktop Log in / Sign up */}
-        <div className="hidden items-center gap-2 xl:flex">
-          <Link
-            to="/login"
-            className="flex h-12 items-center rounded-full border border-[#75716B] bg-white px-10 text-base font-medium text-[#26231E] transition-colors hover:bg-[#EFEEEB]"
-          >
-            Log in
-          </Link>
-
-          <Link
-            to="/signup"
-            className="flex h-12 items-center rounded-full bg-[#26231E] px-10 text-base font-medium text-white transition-opacity hover:opacity-85"
-          >
-            Sign up
-          </Link>
-        </div>
-      </nav>
-    </header>
-  );
+        <DropdownMenu>
+          <DropdownMenuTrigger className="flex cursor-pointer items-center gap-2 rounded-full border border-[#DAD6D1] bg-white p-1 pr-3" aria-label="Member menu">{avatar}<span className="hidden sm:inline">{profile.name}</span><Menu size={17} /></DropdownMenuTrigger>
+          <DropdownMenuContent align="end">{menuItems}</DropdownMenuContent>
+        </DropdownMenu>
+      </div> : <div className="flex gap-2">
+        <Link to="/login" className={buttonVariants({ variant: "outline", className: "!px-4 sm:!px-10" })}>Log in</Link>
+        <Link to="/signup" className={buttonVariants({ className: "!px-4 sm:!px-10" })}>Sign up</Link>
+      </div>}
+    </nav>
+  </header>;
 }

@@ -20,6 +20,7 @@ export function ArticleSection() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -123,8 +124,11 @@ export function ArticleSection() {
     };
   }, [searchKeyword, selectedCategory]);
 
-  const loadMore = () => {
-    if (!isLoading && hasMore) void fetchPosts(page + 1, selectedCategory);
+  const loadMore = async () => {
+    if (isLoading || isLoadingMore || !hasMore) return;
+    setIsLoadingMore(true);
+    try { await fetchPosts(page + 1, selectedCategory); }
+    finally { setIsLoadingMore(false); }
   };
 
   return (
@@ -235,7 +239,7 @@ export function ArticleSection() {
         </div>
       </div>
 
-      {isLoading && <p className="mt-6 text-center text-[#75716B]">Loading...</p>}
+      {isLoading && !isLoadingMore && <p className="mt-6 text-center text-[#75716B]">Loading...</p>}
 
       <div className="mt-8 grid grid-cols-1 gap-x-5 gap-y-10 md:mt-12 md:grid-cols-2 md:gap-y-12">
         {posts.map((post) => (
@@ -253,18 +257,23 @@ export function ArticleSection() {
         ))}
       </div>
 
-      {hasMore && !isLoading && (
+      {((hasMore && !isLoading) || isLoadingMore) && (
         <button
           type="button"
           onClick={loadMore}
-          className="mx-auto mt-10 rounded-lg bg-[#26231E] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#45413A]"
+          disabled={isLoadingMore}
+          aria-live="polite"
+          className={`mx-auto mt-10 text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-4 md:mt-20 md:mb-12 ${isLoadingMore ? "text-[#75716B] no-underline" : "text-[#26231E] underline underline-offset-2 hover:text-[#75716B]"}`}
         >
-          View More
+          {isLoadingMore ? "Loading..." : "View more"}
         </button>
       )}
     </section>
   );
 }
+
+
+
 
 
 

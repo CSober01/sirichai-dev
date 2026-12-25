@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { buttonVariants } from "../components/ui/button";
 
-export function LoginPage({ users }) {
+export function LoginPage({ users, onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
@@ -34,6 +35,7 @@ export function LoginPage({ users }) {
     }
 
     setErrors({});
+    onLogin?.();
     toast.success("You are logged in.");
     navigate("/");
   };
@@ -90,12 +92,14 @@ export function LoginPage({ users }) {
             )}
           </label>
 
+          <div className="flex justify-center">
           <button
             type="submit"
-            className="mx-auto block rounded-full bg-[#26231E] px-8 py-3 font-medium text-white hover:opacity-85"
+            className={buttonVariants()}
           >
             Log in
           </button>
+          </div>
         </form>
 
         <p className="mt-6 text-center text-sm text-[#75716B]">
@@ -108,3 +112,4 @@ export function LoginPage({ users }) {
     </main>
   );
 }
+

@@ -4,6 +4,7 @@ import ReactMarkdown from "react-markdown";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import authorPhoto from "../assets/hero-image.png";
+import { buttonVariants } from "../components/ui/button";
 
 const API_URL = "https://blog-post-project-api.vercel.app/posts";
 
@@ -138,7 +139,7 @@ export function ViewPostPage() {
             <button
               type="button"
               onClick={copyArticleLink}
-              className="rounded-full border border-[#75716B] px-5 py-2 text-sm font-medium hover:bg-[#EFEEEB]"
+              className={buttonVariants({ variant: "secondary", className: "!px-4" })}
             >
               Copy link
             </button>
@@ -146,7 +147,7 @@ export function ViewPostPage() {
               href={`https://www.facebook.com/share.php?u=${encodeURIComponent(window.location.href)}`}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-[#75716B] px-5 py-2 text-sm font-medium hover:bg-[#EFEEEB]"
+              className={buttonVariants({ variant: "secondary", className: "!px-4" })}
             >
               Facebook
             </a>
@@ -154,7 +155,7 @@ export function ViewPostPage() {
               href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-[#75716B] px-5 py-2 text-sm font-medium hover:bg-[#EFEEEB]"
+              className={buttonVariants({ variant: "secondary", className: "!px-4" })}
             >
               LinkedIn
             </a>
@@ -162,7 +163,7 @@ export function ViewPostPage() {
               href={`https://www.twitter.com/share?&url=${encodeURIComponent(window.location.href)}`}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-[#75716B] px-5 py-2 text-sm font-medium hover:bg-[#EFEEEB]"
+              className={buttonVariants({ variant: "secondary", className: "!px-4" })}
             >
               Twitter/X
             </a>
@@ -173,14 +174,14 @@ export function ViewPostPage() {
           <button
             type="button"
             onClick={askUserToLogIn}
-            className="rounded-full border border-[#75716B] px-5 py-2 text-sm font-medium hover:bg-[#EFEEEB]"
+            className={buttonVariants({ variant: "secondary", className: "!px-4" })}
           >
             Like ({post.likes ?? 0})
           </button>
           <button
             type="button"
             onClick={askUserToLogIn}
-            className="rounded-full bg-[#26231E] px-5 py-2 text-sm font-medium text-white hover:opacity-85"
+            className={buttonVariants({ className: "!px-4" })}
           >
             Comment
           </button>
@@ -210,7 +211,7 @@ export function ViewPostPage() {
               autoFocus
               type="button"
               onClick={() => setShowLoginDialog(false)}
-              className="mt-6 rounded-lg bg-[#26231E] px-5 py-2 text-sm font-medium text-white hover:opacity-85"
+              className={buttonVariants({ className: "mt-6 !px-4" })}
             >
               Close
             </button>
