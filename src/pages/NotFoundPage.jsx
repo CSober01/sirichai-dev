@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { buttonVariants } from "../components/ui/button";
 
 export function NotFoundPage() {
   return (
@@ -14,7 +15,7 @@ export function NotFoundPage() {
       </p>
       <Link
         to="/"
-        className="mt-6 rounded-full bg-[#26231E] px-6 py-3 text-sm font-medium text-white hover:opacity-85"
+        className={buttonVariants({ className: "mt-6" })}
       >
         Back to home
       </Link>
